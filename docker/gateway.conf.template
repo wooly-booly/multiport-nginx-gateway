@@ -22,8 +22,11 @@ server {
     server_name ${DOMAIN};
 
     location / {
-        proxy_pass http://java-app:8080;
-        include /etc/nginx/conf.d/proxy_params; # Можно вынести общие заголовки
+        # Используем внутренний DNS Docker и прячем адрес в переменную
+        resolver 127.0.0.11 valid=30s;
+        set $upstream_java http://java-app:8080;
+        proxy_pass $upstream_java;
+
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -37,7 +40,10 @@ server {
     server_name ${DOMAIN};
 
     location / {
-        proxy_pass http://php-app-nginx:80;
+        resolver 127.0.0.11 valid=30s;
+        set $upstream_php http://php-app-nginx:80;
+        proxy_pass $upstream_php;
+
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -51,7 +57,10 @@ server {
     server_name ${DOMAIN};
 
     location / {
-        proxy_pass http://python-app:5000;
+        resolver 127.0.0.11 valid=30s;
+        set $upstream_python http://python-app:5000;
+        proxy_pass $upstream_python;
+
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;

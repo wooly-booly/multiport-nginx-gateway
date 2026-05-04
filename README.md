@@ -29,7 +29,7 @@ CERTBOT_EMAIL=admin@site.com
 1.  **Получаем сертификат** (временный запуск Certbot на 80 порту):
     Замените переменные вручную или убедитесь, что они подхватятся из `.env`:
     ```bash
-    source .env && docker compose run --rm -p 80:80 certbot certonly --standalone \
+    source .env && docker compose run --rm --entrypoint certbot -p 80:80 certbot certonly --standalone \
         -d "$DOMAIN" \
         --email "$CERTBOT_EMAIL" \
         --agree-tos --no-eff-email
